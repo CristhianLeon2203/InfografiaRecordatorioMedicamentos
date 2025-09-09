@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Infografía Interactiva | Design Thinking – Recordatorio de Medicamentos</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --card:#111827;
+      --muted:#94a3b8;
+      --text:#e5e7eb;
+      --accent:#22d3ee;
+      --accent-2:#34d399;
+      --danger:#f87171;
+      --warn:#fbbf24;
+      --ok:#60a5fa;
+      --ring: 0 0 0 3px rgba(34,211,238,.35);
+    }
+    [data-theme="light"]{
+      --bg:#f8fafc;
+      --card:#ffffff;
+      --muted:#475569;
+      --text:#0f172a;
+      --accent:#0891b2;
+      --accent-2:#059669;
+      --danger:#dc2626;
+      --warn:#d97706;
+      --ok:#2563eb;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans", sans-serif;
+      background:linear-gradient(120deg, var(--bg), #0b1222 40%, var(--bg));
+      color:var(--text);
+    }
+    a{color:var(--accent); text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    header{
+      position:sticky; top:0; z-index:50; backdrop-filter:saturate(1.2) blur(10px);
+      background:linear-gradient(180deg, rgba(0,0,0,.35), rgba(0,0,0,0));
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .nav{
+      display:flex; align-items:center; gap:16px; padding:12px 20px; max-width:1100px; margin:0 auto;
+    }
+    .brand{display:flex; align-items:center; gap:10px; font-weight:700}
+    .brand .logo{width:28px; height:28px; border-radius:8px; background:conic-gradient(from 90deg, var(--accent), var(--accent-2)); box-shadow:0 6px 20px -6px var(--accent)}
+    .spacer{flex:1}
+    .nav a{padding:8px 12px; border-radius:10px}
+    .nav a:hover{background:rgba(255,255,255,.06)}
+    .btn{
+      display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.14);
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      color:var(--text); cursor:pointer; transition:.2s transform;
+    }
+    .btn:focus{outline:none; box-shadow:var(--ring)}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.accent{border-color:transparent; background:linear-gradient(135deg, var(--accent), var(--accent-2)); color:#002b2b; font-weight:700}
+
+    main{max-width:1100px; margin:28px auto; padding:0 20px}
+
+    .hero{display:grid; grid-template-columns:1.2fr .8fr; gap:24px; align-items:center;}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02)); border:1px solid rgba(255,255,255,.12); border-radius:22px; padding:20px; box-shadow:0 20px 80px -40px rgba(0,0,0,.5)}
+    .kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:12px}
+    .kpi{padding:14px; border-radius:16px; background:rgba(255,255,255,.04); border:1px dashed rgba(255,255,255,.16); text-align:center}
+    .kpi .n{font-size:1.2rem; font-weight:800}
+
+    .timeline{position:relative; margin-top:28px}
+    .timeline::before{content:""; position:absolute; left:24px; top:0; bottom:0; width:3px; background:linear-gradient(180deg, var(--accent), transparent)}
+    .step{display:grid; grid-template-columns:60px 1fr; gap:14px; margin-bottom:16px}
+    .dot{width:18px; height:18px; border-radius:50%; margin-top:4px; background:radial-gradient(circle at 30% 30%, #fff, var(--accent)); box-shadow:0 0 0 4px rgba(34,211,238,.25)}
+    .step .title{font-weight:800}
+    .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:4px}
+    .chip{padding:6px 10px; border-radius:999px; border:1px solid rgba(255,255,255,.16); font-size:.86rem; background:rgba(255,255,255,.05)}
+    details{border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:12px 14px; background:rgba(255,255,255,.03)}
+    summary{cursor:pointer; font-weight:700}
+
+    .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:18px}
+    .grid-3{display:grid; grid-template-columns:repeat(3,1fr); gap:18px}
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr}
+      .grid-2, .grid-3{grid-template-columns:1fr}
+    }
+
+    .pill{display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.12)}
+
+    .progress{height:12px; background:rgba(255,255,255,.1); border-radius:999px; overflow:hidden}
+    .bar{height:100%; width:0; background:linear-gradient(90deg, var(--accent), var(--accent-2)); transition:width .8s ease}
+
+    footer{opacity:.8; text-align:center; padding:30px 10px}
+    .small{color:var(--muted); font-size:.9rem}
+
+    .modal{position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.5);}
+    .modal.show{display:flex}
+    .modal-card{max-width:720px; width:92%; background:var(--card); border:1px solid rgba(255,255,255,.14); border-radius:18px; padding:18px}
+
+    .tip{position:relative}
+    .tip:hover .tiptext{opacity:1; transform:translateY(-2px)}
+    .tiptext{position:absolute; bottom:120%; left:50%; transform:translateX(-50%) translateY(6px); opacity:0; transition:.2s; background:var(--card); color:var(--text); border:1px solid rgba(255,255,255,.12); padding:8px 10px; border-radius:10px; white-space:nowrap; font-size:.82rem}
+
+    .h-card{display:flex; gap:12px; align-items:flex-start}
+    .icon{width:28px; height:28px; border-radius:8px; background:linear-gradient(135deg, var(--ok), var(--accent));}
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="nav">
+      <div class="brand"><div class="logo"></div> Design Thinking · <span style="opacity:.8">Recordatorio de Medicamentos</span></div>
+      <div class="spacer"></div>
+      <a href="#etapas">Etapas</a>
+      <a href="#prototipo">Prototipo</a>
+      <a href="#testeo">Testeo</a>
+      <button id="themeBtn" class="btn" aria-label="Cambiar tema">🌗 Tema</button>
+      <button id="exportBtn" class="btn accent" aria-label="Exportar a PDF/Imprimir">⬇ Exportar</button>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero card" aria-labelledby="titulo">
+      <div>
+        <h1 id="titulo" style="margin:.2rem 0 8px; font-size:clamp(1.4rem, 4vw, 2.2rem);">Infografía Interactiva · Proyecto: Recordatorio de Medicamentos</h1>
+        <p style="color:var(--muted); max-width:60ch">Desde la identificación del problema hasta la validación del prototipo, siguiendo el proceso de Design Thinking y desarrollando una solución funcional en Python (Tkinter).</p>
+        <div class="kpis" style="margin-top:14px">
+          <div class="kpi"><div class="n" id="kpiEtapas">5</div><div>Etapas</div></div>
+          <div class="kpi"><div class="n">3</div><div>Editores con IA</div></div>
+          <div class="kpi"><div class="n">0</div><div>Base de datos</div></div>
+          <div class="kpi"><div class="n">1</div><div>Prototipo GUI</div></div>
+        </div>
+        <div style="margin-top:14px" class="chips">
+          <span class="pill tip">🐍 Python <span class="tiptext">Lenguaje principal</span></span>
+          <span class="pill tip">🪟 Tkinter <span class="tiptext">Interfaz gráfica</span></span>
+          <span class="pill tip">🤖 Copilot/Tabnine/Replit <span class="tiptext">Asistentes de IA</span></span>
+          <span class="pill tip">🧪 Testeo con usuarios <span class="tiptext">Iteración rápida</span></span>
+        </div>
+      </div>
+      <div class="card" style="background:radial-gradient(120% 120% at 0% 0%, rgba(34,211,238,.18), transparent 60%), linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.02));">
+        <h3 style="margin:0 0 8px">Progreso del proyecto</h3>
+        <div class="progress" aria-label="Progreso">
+          <div class="bar" id="bar" style="width:82%"></div>
+        </div>
+        <p class="small" style="margin-top:8px">82% completado · Falta pulir presentación final y README 📄</p>
+        <div class="grid-2" style="margin-top:10px">
+          <div class="h-card"><div class="icon"></div><div><b>Objetivo</b><br><span class="small">Aumentar la adherencia a la medicación en adultos mayores y pacientes crónicos.</span></div></div>
+          <div class="h-card"><div class="icon" style="background:linear-gradient(135deg, var(--warn), var(--danger))"></div><div><b>Dolor detectado</b><br><span class="small">Olvidos frecuentes de tomas y falta de recordatorios simples.</span></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="etapas" style="margin-top:26px">
+      <h2>Etapas del Proyecto (Design Thinking)</h2>
+      <div class="timeline">
+        <div class="step card">
+          <div><div class="dot" aria-hidden="true"></div></div>
+          <div>
+            <div class="title">1) Empatizar</div>
+            <p class="small">Entrevistas breves con adultos mayores y cuidadores; observación de hábitos de medicación.</p>
+            <div class="chips">
+              <span class="chip">3 entrevistas</span>
+              <span class="chip">2 observaciones</span>
+              <span class="chip">Hallazgo: olvidos nocturnos</span>
+            </div>
+            <details style="margin-top:10px"><summary>Ver evidencias</summary>
+              <ul>
+                <li>“A veces me olvido de la pastilla de la noche” (Paciente, 67 años)</li>
+                <li>Uso de papelitos para horarios → se pierden o no se miran</li>
+                <li>Necesidad de alerta visual y sonora</li>
+              </ul>
+            </details>
+          </div>
+        </div>
+
+        <div class="step card">
+          <div><div class="dot" aria-hidden="true" style="background:radial-gradient(circle at 30% 30%, #fff, var(--ok))"></div></div>
+          <div>
+            <div class="title">2) Definir</div>
+            <p class="small"><b>Problema:</b> Adultos mayores necesitan una forma simple y confiable de recordar la toma de sus medicamentos en horarios específicos.</p>
+            <div class="chips">
+              <span class="chip">Usuario: 50+ años</span>
+              <span class="chip">Cuidadores</span>
+              <span class="chip">PC Windows</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="step card">
+          <div><div class="dot" aria-hidden="true" style="background:radial-gradient(circle at 30% 30%, #fff, var(--warn))"></div></div>
+          <div>
+            <div class="title">3) Idear</div>
+            <p class="small">Brainstorming de alternativas y selección de la más viable.</p>
+            <div class="grid-3">
+              <details open>
+                <summary>Consola + reportes TXT</summary>
+                <p class="small">Versión rápida, mínima interfaz.</p>
+              </details>
+              <details>
+                <summary>GUI con Tkinter ✅ Seleccionada</summary>
+                <p class="small">Ventanas, listas, alarmas visuales y sonoras; fácil para personas mayores.</p>
+              </details>
+              <details>
+                <summary>App portátil (sin instalación)</summary>
+                <p class="small">Ejecutable único; datos en JSON.</p>
+              </details>
+            </div>
+          </div>
+        </div>
+
+        <div class="step card" id="prototipo">
+          <div><div class="dot" aria-hidden="true" style="background:radial-gradient(circle at 30% 30%, #fff, var(--accent-2))"></div></div>
+          <div>
+            <div class="title">4) Prototipar</div>
+            <p class="small">Desarrollo en Python (POO, bucles, modularidad) + uso de editores con IA: VS Code + Copilot, Replit, Tabnine.</p>
+            <div class="grid-2">
+              <div class="card">
+                <b>Funciones clave</b>
+                <ul class="small">
+                  <li>Agregar / eliminar medicamentos</li>
+                  <li>Selección de hora (24h) y minutos</li>
+                  <li>Guardado / carga en JSON</li>
+                  <li>Alarma sonora cancelable + alerta visual</li>
+                </ul>
+                <button class="btn" id="verCodigoBtn">👀 Ver fragmento de código</button>
+              </div>
+              <div class="card">
+                <b>Arquitectura simple</b>
+                <ul class="small">
+                  <li>Clase <code>Medicamento</code>: nombre, dosis, hora</li>
+                  <li>Módulo GUI: Tkinter + ttk</li>
+                  <li>Módulo persistencia: JSON</li>
+                  <li>Hilo de recordatorios (thread)</li>
+                </ul>
+                <button class="btn" id="verFlujoBtn">🧩 Ver flujo</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step card" id="testeo">
+          <div><div class="dot" aria-hidden="true" style="background:radial-gradient(circle at 30% 30%, #fff, var(--danger))"></div></div>
+          <div>
+            <div class="title">5) Testear & Presentar</div>
+            <p class="small">Validación con usuarios (compañeros / familiares) y mejoras iterativas.</p>
+            <div class="grid-2">
+              <div class="card">
+                <b>Plan de pruebas</b>
+                <ol class="small">
+                  <li>Registrar 2–3 medicamentos con horarios cercanos</li>
+                  <li>Verificar alertas visuales y sonoras</li>
+                  <li>Usabilidad: ¿se entiende “Dosis” y hora?</li>
+                </ol>
+              </div>
+              <div class="card">
+                <b>Entregables</b>
+                <ul class="small">
+                  <li>Informe técnico (PDF)</li>
+                  <li>Infografía HTML (esta página)</li>
+                  <li>Repositorio GitHub con README</li>
+                </ul>
+                <button class="btn" id="checkBtn">✅ Checklist</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:24px">
+      <h3>Equipo y herramientas</h3>
+      <div class="grid-3">
+        <div>
+          <b>Roles</b>
+          <ul class="small"><li>PM / Facilitador</li><li>Dev Python</li><li>UX/UI</li><li>Tester</li></ul>
+        </div>
+        <div>
+          <b>Editores con IA</b>
+          <ul class="small"><li>VS Code + Copilot</li><li>Tabnine</li><li>Replit</li></ul>
+        </div>
+        <div>
+          <b>Repo</b>
+          <p class="small">Enlace: <em>pendiente</em> · rama <code>prototype</code></p>
+          <button class="btn" id="copiarBtn">🔗 Copiar enlace del repo</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-top:24px">
+      <h3>Preguntas frecuentes</h3>
+      <details><summary>¿Por qué no usamos base de datos?</summary>
+        <p class="small">El requerimiento del curso lo prohíbe; usamos JSON para persistencia ligera.</p>
+      </details>
+      <details><summary>¿Se puede hacer ejecutable?</summary>
+        <p class="small">Sí, con PyInstaller para generar un .exe portátil.</p>
+      </details>
+      <details><summary>¿Cómo se cancela la alarma?</summary>
+        <p class="small">Botón “Cancelar alarma” detiene el bucle de sonido (winsound) sin cerrar la app.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer>
+    <p class="small">© 2025 · Curso de Desarrollo de Software · Infografía creada para fines educativos.</p>
+  </footer>
+
+  <!-- MODALES -->
+  <div class="modal" id="modalCodigo" role="dialog" aria-modal="true" aria-labelledby="mcTitle">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+        <h3 id="mcTitle" style="margin:0">Fragmento de código (recordatorio)</h3>
+        <button class="btn" data-close="#modalCodigo">✖</button>
+      </div>
+      <pre style="overflow:auto; padding:12px; background:rgba(255,255,255,.04); border-radius:12px"><code>def verificar_recordatorios():
+    global alarma_activa
+    while True:
+        ahora = time.strftime("%H:%M")
+        for med in medicamentos:
+            if med.hora == ahora:
+                alarma_activa = True
+                messagebox.showinfo("Recordatorio", f"Es hora de tomar {med.nombre} - {med.dosis}")
+                while alarma_activa:
+                    winsound.Beep(1000, 500)
+                    time.sleep(1)
+        time.sleep(30)</code></pre>
+      <p class="small">Hilo en segundo plano revisa cada 30s y activa alarma sonora cancelable.</p>
+    </div>
+  </div>
+
+  <div class="modal" id="modalFlujo" role="dialog" aria-modal="true" aria-labelledby="mfTitle">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+        <h3 id="mfTitle" style="margin:0">Flujo del sistema</h3>
+        <button class="btn" data-close="#modalFlujo">✖</button>
+      </div>
+      <ol class="small">
+        <li>Usuario registra medicamento (nombre, dosis, hora 24h)</li>
+        <li>Se guarda en memoria y opcionalmente en JSON</li>
+        <li>Hilo verifica hora actual y compara</li>
+        <li>Al coincidir: alerta GUI + sonido</li>
+        <li>Usuario puede cancelar la alarma</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="modal" id="modalChecklist" role="dialog" aria-modal="true" aria-labelledby="mkTitle">
+    <div class="modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px">
+        <h3 id="mkTitle" style="margin:0">Checklist de entrega</h3>
+        <button class="btn" data-close="#modalChecklist">✖</button>
+      </div>
+      <ul class="small">
+        <li>✔ Informe técnico (PDF) con resultados de testeo</li>
+        <li>✔ Infografía HTML (esta página) y assets embebidos</li>
+        <li>✔ Código en GitHub con README y capturas</li>
+        <li>✔ Mención de editores con IA utilizados</li>
+      </ul>
+    </div>
+  </div>
+
+  <script>
+    const themeBtn = document.getElementById('themeBtn');
+    const root = document.documentElement;
+    const userTheme = localStorage.getItem('theme');
+    if(userTheme){
+      if(userTheme === 'light') root.setAttribute('data-theme','light');
+    } else {
+      root.removeAttribute('data-theme');
+    }
+    themeBtn.addEventListener('click', () => {
+      const isLight = root.getAttribute('data-theme') === 'light';
+      if(isLight){ root.removeAttribute('data-theme'); localStorage.removeItem('theme'); }
+      else { root.setAttribute('data-theme','light'); localStorage.setItem('theme','light'); }
+    });
+
+    document.getElementById('exportBtn').addEventListener('click', () => window.print());
+
+    const open = (id)=> document.querySelector(id).classList.add('show');
+    const close = (id)=> document.querySelector(id).classList.remove('show');
+    document.getElementById('verCodigoBtn').addEventListener('click', ()=> open('#modalCodigo'));
+    document.getElementById('verFlujoBtn').addEventListener('click', ()=> open('#modalFlujo'));
+    document.getElementById('checkBtn').addEventListener('click', ()=> open('#modalChecklist'));
+    document.querySelectorAll('[data-close]').forEach(b=> b.addEventListener('click', e=> close(e.currentTarget.getAttribute('data-close'))));
+
+    const bar = document.getElementById('bar');
+    requestAnimationFrame(()=> setTimeout(()=> bar.style.width = '96%', 450));
+
+    const copiarBtn = document.getElementById('copiarBtn');
+    copiarBtn.addEventListener('click', async () => {
+      const url = 'https://github.com/usuario/proyecto-recordatorios';
+      try{ await navigator.clipboard.writeText(url); copiarBtn.textContent = '📋 Copiado'; setTimeout(()=> copiarBtn.textContent='🔗 Copiar enlace del repo', 1500);}catch(e){ alert('No se pudo copiar'); }
+    });
+  </script>
+</body>
+</html>
